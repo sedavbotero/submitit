@@ -460,7 +460,10 @@ def _make_sbatch_string(
     ]
     parameters = {k: v for k, v in locals().items() if v not in (None, "") and k not in nonslurm}
     # rename and reformat parameters
-    parameters["signal"] = f"{SlurmJobEnvironment.USR_SIG}@{signal_delay_s}"
+    if use_srun:
+        parameters["signal"] = f"{SlurmJobEnvironment.USR_SIG}@{signal_delay_s}"
+    else:
+        parameters["signal"] = f"B:{SlurmJobEnvironment.USR_SIG}@{signal_delay_s}"
     if num_gpus is not None:
         warnings.warn(
             '"num_gpus" is deprecated, please use "gpus_per_node" instead (overwriting with num_gpus)'
